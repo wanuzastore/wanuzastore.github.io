@@ -827,7 +827,7 @@ input { font-family: var(--font); }
 
 @media (min-width: 860px) {
   .products-grid { grid-template-columns: repeat(4, 1fr); }
-  .app { max-width: 980px; }
+  /*.app { max-width: 980px; }*/
 }
 
 /* Product card */
@@ -1021,7 +1021,7 @@ input { font-family: var(--font); }
 }
 
 @media (min-width: 860px) {
-  .bottom-nav { max-width: 980px; }
+  .bottom-nav { max-width: 100%; }
 }
 
 .nav-btn {
