@@ -174,7 +174,7 @@ input { font-family: var(--font); }
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--space-md);
-  height: clamp(56px, 12vw, 68px);
+  height: clamp(50px, 12vw, 50px);
   background: var(--header-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -1015,7 +1015,7 @@ input { font-family: var(--font); }
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid var(--border);
-  padding: clamp(6px, 1.5vw, 10px) 0 clamp(10px, 2.5vw, 18px);
+  /*padding: clamp(6px, 1.5vw, 10px) 0 clamp(10px, 2.5vw, 18px);*/
   box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
   transition: background var(--transition-slow);
 }
