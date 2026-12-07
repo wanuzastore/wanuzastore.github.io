@@ -573,7 +573,7 @@ function goToWhatsApp() {
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
   const message = encodeURIComponent(
-    `Olá! Gostaria de fazer um pedido na Wanuza.\n\n` +
+    `Olá! Gostaria de fazer um pedido na Wanuza Store.\n\n` +
     `*Meu pedido:*\n${items}\n\n` +
     `*Total: R$ ${total.toFixed(2).replace('.', ',')}*\n\n` +
     `Aguardo retorno para confirmar o pedido e combinar a entrega. Obrigada!`
