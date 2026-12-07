@@ -1,11 +1,14 @@
 {
   "featuredProductIds": [
+    17,
     1,
     2,
     6,
     11,
     12,
-    15
+    15,
+    14,
+    16
   ],
   "products": [
     {
@@ -176,6 +179,30 @@
         "./produtos/2258-1.jpg"
       ],
       "bg": "linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)"
+    },
+    {
+      "id": 16,
+      "name": "Trilho De Mesa Em Crochê 120x40cm W092",
+      "price": 150,
+      "category": "cozinha",
+      "img": "/produtos/w092.jpg",
+      "images": [
+        "/produtos/w092.jpg",
+        "/produtos/w093.jpg"
+      ],
+      "bg": "linear-gradient(135deg, #f3f3f3 0%, #e8e8e8 100%)"
+    },
+    {
+      "id": 17,
+      "name": "Trilho De Mesa Em Crochê 120x40cm W1458",
+      "price": 140,
+      "category": "cozinha",
+      "img": "./produtos/w1458.jpg",
+      "images": [
+        "./produtos/w1458.jpg",
+        "./produtos/w1459.jpg"
+      ],
+      "bg": "linear-gradient(135deg, #f3f3f3 0%, #e8e8e8 100%)"
     }
   ]
 }
