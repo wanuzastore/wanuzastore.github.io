@@ -53,13 +53,19 @@ async function init() {
 
   renderProducts();
   setupNavObserver();
-  const sharedProductId = Number(new URLSearchParams(location.search).get('produto'));
+  const sharedParams = new URLSearchParams(location.search);
+  const sharedProductId = Number(sharedParams.get('produto'));
   const sharedProduct = PRODUCTS.find(product => product.id === sharedProductId);
-  if (sharedProduct) openLightbox(sharedProduct);
+  if (sharedProduct) {
+    const sharedImages = getSharedProductImages(sharedParams);
+    openLightbox(sharedImages.length > 1
+      ? { ...sharedProduct, img: sharedImages[0], images: sharedImages }
+      : sharedProduct);
+  }
 }
 
 async function loadProductCatalog() {
-  const response = await fetch('/products.json', { cache: 'no-store' });
+  const response = await fetch(`/products.json?v=${Date.now()}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Catálogo indisponível (${response.status}).`);
 
   const catalog = await response.json();
@@ -322,6 +328,27 @@ function getProductImages(product) {
     ? product.images.filter(image => typeof image === 'string' && image.trim())
     : [];
   return images.length ? images : [product.img];
+}
+
+function getSharedProductImages(params) {
+  const images = [];
+  params.getAll('foto').forEach(path => {
+    try {
+      const url = new URL(path, location.href);
+      if (url.origin === location.origin && !images.includes(url.href)) images.push(url.href);
+    } catch {
+      // Ignore malformed image paths from a shared URL.
+    }
+  });
+  return images;
+}
+
+function createProductUrl(product) {
+  const url = new URL(location.href);
+  url.searchParams.set('produto', product.id);
+  url.searchParams.delete('foto');
+  getProductImages(product).forEach(image => url.searchParams.append('foto', image));
+  return url;
 }
 
 function filterProducts(category) {
@@ -682,9 +709,7 @@ function openLightbox(product) {
   lb.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
   lb.querySelector('.lb-close').focus();
-  const url = new URL(location.href);
-  url.searchParams.set('produto', product.id);
-  history.replaceState(null, '', url);
+  history.replaceState(null, '', createProductUrl(product));
 }
 
 function updateLightboxImage() {
@@ -717,8 +742,7 @@ function changeLightboxImage(direction) {
 
 async function shareLightboxProduct() {
   if (!lightboxProduct) return;
-  const url = new URL(location.href);
-  url.searchParams.set('produto', lightboxProduct.id);
+  const url = createProductUrl(lightboxProduct);
   const shareData = {
     title: lightboxProduct.name,
     text: `${lightboxProduct.name} - R$ ${lightboxProduct.price.toFixed(2).replace('.', ',')}`,
@@ -777,8 +801,9 @@ function closeLightbox() {
   document.body.style.overflow = '';
   lightboxProduct = null;
   const url = new URL(location.href);
-  if (url.searchParams.has('produto')) {
+  if (url.searchParams.has('produto') || url.searchParams.has('foto')) {
     url.searchParams.delete('produto');
+    url.searchParams.delete('foto');
     history.replaceState(null, '', url);
   }
 }

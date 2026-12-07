@@ -12,8 +12,11 @@ let editingId = null;
 
 const form = document.getElementById('productForm');
 const productList = document.getElementById('productList');
+const featuredProductList = document.getElementById('featuredProductList');
 const status = document.getElementById('adminStatus');
 const productFilter = document.getElementById('productFilter');
+
+let draggedFeaturedId = null;
 
 initAdmin();
 
@@ -36,6 +39,7 @@ async function initAdmin() {
 
     bindAdminEvents();
     renderProductList();
+    renderFeaturedList();
     resetForm();
   } catch (error) {
     setStatus(`Não foi possível carregar o catálogo: ${error.message}`, 'error');
@@ -45,7 +49,7 @@ async function initAdmin() {
 }
 
 async function loadPublishedCatalog() {
-  const response = await fetch('/products.json', { cache: 'no-store' });
+  const response = await fetch(`/products.json?v=${Date.now()}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`products.json respondeu com status ${response.status}.`);
   return validateCatalog(await response.json());
 }
@@ -95,6 +99,11 @@ function bindAdminEvents() {
   document.getElementById('discardDraft').addEventListener('click', discardDraft);
   productFilter.addEventListener('input', renderProductList);
   productList.addEventListener('click', handleProductAction);
+  featuredProductList.addEventListener('click', handleFeaturedOrderClick);
+  featuredProductList.addEventListener('dragstart', handleFeaturedDragStart);
+  featuredProductList.addEventListener('dragover', handleFeaturedDragOver);
+  featuredProductList.addEventListener('drop', handleFeaturedDrop);
+  featuredProductList.addEventListener('dragend', clearFeaturedDragState);
 }
 
 function saveProduct(event) {
@@ -145,6 +154,7 @@ function persistCatalog(nextCatalog, message) {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(validatedCatalog));
     catalog = validatedCatalog;
     renderProductList();
+    renderFeaturedList();
     setStatus(message, 'success');
     return true;
   } catch (error) {
@@ -238,6 +248,137 @@ function renderProductList() {
   });
 }
 
+function renderFeaturedList() {
+  if (!catalog) return;
+  featuredProductList.replaceChildren();
+
+  const products = catalog.featuredProductIds
+    .map(id => catalog.products.find(product => product.id === id))
+    .filter(Boolean);
+
+  if (!products.length) {
+    const empty = document.createElement('p');
+    empty.className = 'admin-empty';
+    empty.textContent = 'Marque produtos como destaque no cadastro para organizá-los aqui.';
+    featuredProductList.appendChild(empty);
+    return;
+  }
+
+  products.forEach((product, index) => {
+    const row = document.createElement('article');
+    row.className = 'admin-featured-item';
+    row.dataset.featuredId = product.id;
+    row.draggable = true;
+    row.setAttribute('role', 'listitem');
+
+    const grip = document.createElement('span');
+    grip.className = 'admin-featured-grip';
+    grip.setAttribute('aria-hidden', 'true');
+    grip.innerHTML = '<svg width="18" height="22" viewBox="0 0 18 22" fill="currentColor"><circle cx="5" cy="5" r="1.5"/><circle cx="13" cy="5" r="1.5"/><circle cx="5" cy="11" r="1.5"/><circle cx="13" cy="11" r="1.5"/><circle cx="5" cy="17" r="1.5"/><circle cx="13" cy="17" r="1.5"/></svg>';
+
+    const image = document.createElement('img');
+    image.className = 'admin-featured-image';
+    image.src = product.images[0];
+    image.alt = '';
+    image.onerror = () => { image.hidden = true; };
+
+    const details = document.createElement('div');
+    details.className = 'admin-featured-details';
+    const name = document.createElement('p');
+    name.className = 'admin-product-name';
+    name.textContent = product.name;
+    const position = document.createElement('p');
+    position.className = 'admin-product-meta';
+    position.textContent = `Posição ${index + 1}`;
+    details.append(name, position);
+
+    const controls = document.createElement('div');
+    controls.className = 'admin-featured-controls';
+    controls.append(
+      createFeaturedMoveButton(product, -1, 'Mover para cima', index === 0, '<path d="m6 14 6-6 6 6"/>'),
+      createFeaturedMoveButton(product, 1, 'Mover para baixo', index === products.length - 1, '<path d="m6 10 6 6 6-6"/>'),
+    );
+
+    row.append(grip, image, details, controls);
+    featuredProductList.appendChild(row);
+  });
+}
+
+function createFeaturedMoveButton(product, direction, label, disabled, path) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'admin-button admin-button-secondary admin-order-button';
+  button.dataset.featuredMove = direction;
+  button.dataset.id = product.id;
+  button.disabled = disabled;
+  button.setAttribute('aria-label', `${label}: ${product.name}`);
+  button.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  return button;
+}
+
+function handleFeaturedOrderClick(event) {
+  const button = event.target.closest('button[data-featured-move]');
+  if (!button || button.disabled) return;
+  moveFeaturedProduct(Number(button.dataset.id), Number(button.dataset.featuredMove));
+}
+
+function handleFeaturedDragStart(event) {
+  const row = event.target.closest('.admin-featured-item');
+  if (!row) return;
+  draggedFeaturedId = Number(row.dataset.featuredId);
+  row.classList.add('is-dragging');
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', String(draggedFeaturedId));
+}
+
+function handleFeaturedDragOver(event) {
+  const row = event.target.closest('.admin-featured-item');
+  if (!row || draggedFeaturedId === null) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+  featuredProductList.querySelectorAll('.is-drop-target').forEach(item => item.classList.remove('is-drop-target'));
+  row.classList.add('is-drop-target');
+}
+
+function handleFeaturedDrop(event) {
+  const row = event.target.closest('.admin-featured-item');
+  if (!row || draggedFeaturedId === null) return;
+  event.preventDefault();
+  const sourceId = Number(event.dataTransfer.getData('text/plain')) || draggedFeaturedId;
+  const targetId = Number(row.dataset.featuredId);
+  const after = event.clientY > row.getBoundingClientRect().top + row.getBoundingClientRect().height / 2;
+  clearFeaturedDragState();
+  reorderFeaturedProduct(sourceId, targetId, after);
+}
+
+function clearFeaturedDragState() {
+  draggedFeaturedId = null;
+  featuredProductList.querySelectorAll('.is-dragging, .is-drop-target').forEach(row => {
+    row.classList.remove('is-dragging', 'is-drop-target');
+  });
+}
+
+function moveFeaturedProduct(id, direction) {
+  const ids = [...catalog.featuredProductIds];
+  const from = ids.indexOf(id);
+  const to = from + direction;
+  if (from < 0 || to < 0 || to >= ids.length) return;
+  [ids[from], ids[to]] = [ids[to], ids[from]];
+  persistCatalog({ ...catalog, featuredProductIds: ids }, 'Ordem dos destaques atualizada.');
+}
+
+function reorderFeaturedProduct(sourceId, targetId, after) {
+  if (sourceId === targetId) return;
+  const ids = [...catalog.featuredProductIds];
+  const sourceIndex = ids.indexOf(sourceId);
+  const targetIndex = ids.indexOf(targetId);
+  if (sourceIndex < 0 || targetIndex < 0) return;
+  ids.splice(sourceIndex, 1);
+  const insertAt = ids.indexOf(targetId) + (after ? 1 : 0);
+  ids.splice(insertAt, 0, sourceId);
+  persistCatalog({ ...catalog, featuredProductIds: ids }, 'Ordem dos destaques atualizada.');
+}
+
 function createActionButton(action, id, label, style) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -278,6 +419,7 @@ async function discardDraft() {
     catalog = publishedCatalog;
     resetForm();
     renderProductList();
+    renderFeaturedList();
     setStatus('Rascunho descartado. Catálogo publicado recarregado.', 'success');
   } catch (error) {
     setStatus(`Não foi possível recarregar o catálogo publicado: ${error.message}`, 'error');
