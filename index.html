@@ -103,9 +103,8 @@
         </button>
         <span class="logo">Wanuza Store</span>
         <div class="header-right">
-          <button class="icon-btn theme-btn" id="themeToggle" aria-label="Alternar tema">
-            <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-            <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <button class="header-install-btn" id="installButton" type="button" aria-haspopup="dialog" aria-controls="installSheet" hidden>
+            Instalar
           </button>
           <button class="icon-btn search-toggle-btn" id="searchToggle" aria-label="Abrir busca" aria-expanded="false" aria-controls="searchWrap">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -333,6 +332,27 @@
       </button>
       <p class="cart-note">Você será redirecionada para o WhatsApp para concluir seu pedido com a vendedora.</p>
     </div>
+  </div>
+
+  <!-- PWA INSTALL PROMPT -->
+  <div class="install-sheet" id="installSheet" aria-hidden="true">
+    <div class="install-sheet-backdrop"></div>
+    <section class="install-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle" aria-describedby="installSheetDescription">
+      <button class="install-sheet-close" id="installSheetClose" type="button" aria-label="Fechar aviso de instalação">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="install-sheet-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3"/><path d="M10 18h4"/></svg>
+      </div>
+      <p class="install-sheet-eyebrow">WANUZA STORE</p>
+      <h2 id="installSheetTitle">Tenha a Wanuza sempre por perto</h2>
+      <p class="install-sheet-description" id="installSheetDescription">Instale a loja para abrir mais rápido e encontrar suas peças favoritas direto pela tela inicial.</p>
+      <p class="install-sheet-help" id="installSheetHelp" hidden></p>
+      <div class="install-sheet-actions">
+        <button class="install-sheet-primary" id="installNowButton" type="button">Instalar agora</button>
+        <button class="install-sheet-secondary" id="installLaterButton" type="button">Agora não</button>
+      </div>
+    </section>
   </div>
 
   <!-- TOAST -->
