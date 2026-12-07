@@ -1540,7 +1540,7 @@ input { font-family: var(--font); }
 .header-install-btn {
   padding: 8px 12px;
   border: 1px solid var(--orange);
-  border-radius: 6px;
+  border-radius: 20px;
   color: var(--orange);
   font-size: var(--text-sm);
   font-weight: 700;
