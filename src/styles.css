@@ -1749,7 +1749,7 @@ input { font-family: var(--font); }
 
 /* ── FOCUS VISIBLE ────────────────────────── */
 :focus-visible {
-  outline: 2px solid var(--orange);
-  outline-offset: 2px;
+  outline: 0px solid var(--orange);
+  outline-offset: 0px;
   border-radius: 4px;
 }
