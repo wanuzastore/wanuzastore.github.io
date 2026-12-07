@@ -5,26 +5,32 @@
 
 // ── CONFIGURAÇÃO ─────────────────────────
 const WHATSAPP_NUMBER = '5592992555260';
+const PRODUCT_FALLBACK_SVG = `
+  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 7l8-4 8 4v10l-8 4-8-4V7z"/>
+    <path d="M4 7l8 4 8-4M12 11v10"/>
+  </svg>`;
 
 // ── DADOS DOS PRODUTOS ────────────────────
 const PRODUCTS = [
-  { id: 1, name: 'Toalhas de Mesa', price: 35.00, category: 'cozinha', img: './produtos/toalhas-de-mesa.jpg',   emoji: '🧶', bg: 'linear-gradient(135deg, #FFE0D3 0%, #FBBCAB 100%)' },
-  { id: 2, name: 'Tapetes de Crochê', price: 89.99, category: 'casa', img: './produtos/tapetes-de-crouche.jpg', emoji: '🏡', bg: 'linear-gradient(135deg, #D3FFE8 0%, #A8EDCA 100%)' },
-  { id: 3, name: 'Toca de Crochê Roxa', price: 30.00, category: 'pessoal',  img: './produtos/tocas-de-crouche.jpg',  emoji: '🎀', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 4, name: 'Capas de Almofada', price: 45.00, category: 'quarto', img: './produtos/capas-de-almofada.jpg', emoji: '🛏️', bg: 'linear-gradient(135deg, #E8D3FF 0%, #CAA8FA 100%)' },
-  { id: 5, name: 'Suporte de Vaso', price: 39.90, category: 'casa', img: './produtos/suporte-de-vaso.jpg',   emoji: '🌿', bg: 'linear-gradient(135deg, #D3E8FF 0%, #A8CAFA 100%)' },
-  { id: 6, name: 'Bolsas de Crochê', price: 59.99, category: 'pessoal', img: './produtos/bolsas-de-crouche.jpg', emoji: '👜', bg: 'linear-gradient(135deg, #FFE8D3 0%, #FACAAA 100%)' },
-  { id: 7, name: 'Porta-Utensílios', price: 28.90, category: 'cozinha', img: './produtos/porta-utensilios.jpg',  emoji: '🍳', bg: 'linear-gradient(135deg, #FFF3D3 0%, #FAE0A8 100%)' },
-  { id: 8, name: 'Xale de Crochê', price: 79.99, category: 'pessoal', img: './produtos/xale-de-crouche.jpg',   emoji: '🧣', bg: 'linear-gradient(135deg, #FFD3D3 0%, #FAA8A8 100%)' },
-  { id: 9, name: 'Toca de Crochê Azul', price: 30.00, category: 'pessoal', img: './produtos/tocas-de-crouche-azul.jpg',  emoji: '🎀', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 10, name: 'Suporte para Toalha', price: 28.00, category: 'cozinha', img: './produtos/suporte-para-toalha.jpg',  emoji: '🏡', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 11, name: 'Blusa de Crochê', price: 70.00, category: 'pessoal', img: './produtos/blusa-de-croche.jpg',  emoji: '🎀', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 12, name: 'Toalha de Mesa Ref.2233', price: 65.00, category: 'cozinha', img: './produtos/toalhas-de-mesa-2233.jpg',  emoji: '🏡', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 13, name: 'Toalha de Mesa Ref.2256', price: 25.00, category: 'cozinha', img: './produtos/2256-1.jpg',  emoji: '🏡', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 14, name: 'Toalha de Mesa Ref.2257', price: 35.00, category: 'cozinha', img: './produtos/2257-1.jpg',  emoji: '🏡', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 12, name: 'Toalha de Mesa Ref.2258', price: 78.00, category: 'cozinha', img: './produtos/2258-1.jpg',  emoji: '🏡', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
+  { id: 1, name: 'Toalhas de Mesa', price: 35.00, category: 'cozinha', img: './produtos/toalhas-de-mesa.jpg', bg: 'linear-gradient(135deg, #FFE0D3 0%, #FBBCAB 100%)' },
+  { id: 2, name: 'Tapetes de Crochê', price: 89.99, category: 'casa', img: './produtos/tapetes-de-crouche.jpg', bg: 'linear-gradient(135deg, #D3FFE8 0%, #A8EDCA 100%)' },
+  { id: 3, name: 'Toca de Crochê Roxa', price: 30.00, category: 'pessoal', img: './produtos/tocas-de-crouche.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
+  { id: 4, name: 'Capas de Almofada', price: 45.00, category: 'quarto', img: './produtos/capas-de-almofada.jpg', bg: 'linear-gradient(135deg, #E8D3FF 0%, #CAA8FA 100%)' },
+  { id: 5, name: 'Suporte de Vaso', price: 39.90, category: 'casa', img: './produtos/suporte-de-vaso.jpg', bg: 'linear-gradient(135deg, #D3E8FF 0%, #A8CAFA 100%)' },
+  { id: 6, name: 'Bolsas de Crochê', price: 59.99, category: 'pessoal', img: './produtos/bolsas-de-crouche.jpg', bg: 'linear-gradient(135deg, #FFE8D3 0%, #FACAAA 100%)' },
+  { id: 7, name: 'Porta-Utensílios', price: 28.90, category: 'cozinha', img: './produtos/porta-utensilios.jpg', bg: 'linear-gradient(135deg, #FFF3D3 0%, #FAE0A8 100%)' },
+  { id: 8, name: 'Xale de Crochê', price: 79.99, category: 'pessoal', img: './produtos/xale-de-crouche.jpg', bg: 'linear-gradient(135deg, #FFD3D3 0%, #FAA8A8 100%)' },
+  { id: 9, name: 'Toca de Crochê Azul', price: 30.00, category: 'pessoal', img: './produtos/tocas-de-crouche-azul.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
+  { id: 10, name: 'Suporte para Toalha', price: 28.00, category: 'cozinha', img: './produtos/suporte-para-toalha.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
+  { id: 11, name: 'Blusa de Crochê', price: 70.00, category: 'pessoal', img: './produtos/blusa-de-croche.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
+  { id: 12, name: 'Toalha de Mesa Ref.2233', price: 65.00, category: 'cozinha', img: './produtos/toalhas-de-mesa-2233.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
+  { id: 13, name: 'Toalha de Mesa Ref.2256', price: 25.00, category: 'cozinha', img: './produtos/2256-1.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
+  { id: 14, name: 'Toalha de Mesa Ref.2257', price: 35.00, category: 'cozinha', img: './produtos/2257-1.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
+  { id: 15, name: 'Toalha de Mesa Ref.2258', price: 78.00, category: 'cozinha', img: './produtos/2258-1.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
 
 ];
+const FEATURED_PRODUCT_IDS = [1, 2, 6, 11, 12, 15];
 
 // ── ESTADO ────────────────────────────────
 let cart = [];
@@ -40,7 +46,6 @@ init();
 
 function init() {
   loadTheme();
-  renderProducts();
   setupCarousel();
   setupSearch();
   setupCart();
@@ -48,7 +53,7 @@ function init() {
   setupThemeToggle();
   setupNavCart();
   loadCart();
-  setupFeaturedBtn();
+  renderProducts();
   setupNavObserver();
   setupLightbox();
 }
@@ -63,7 +68,7 @@ function loadTheme() {
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
   const meta = document.getElementById('themeColorMeta');
-  if (meta) meta.setAttribute('content', isDark ? '#1C1C1C' : '#FF5722');
+  if (meta) meta.setAttribute('content', isDark ? '#121212' : '#ebebeb');
 }
 
 function toggleTheme() {
@@ -85,6 +90,7 @@ function renderProducts(filter = currentFilter, search = searchTerm) {
   const grid = document.getElementById('productsGrid');
   const emptyState = document.getElementById('emptyState');
   const titleEl = document.getElementById('productsTitle');
+  const featuredGrid = document.getElementById('featuredProductsGrid');
 
   let filtered = PRODUCTS;
 
@@ -97,23 +103,35 @@ function renderProducts(filter = currentFilter, search = searchTerm) {
     filtered = filtered.filter(p => p.name.toLowerCase().includes(q));
   }
 
-  grid.innerHTML = '';
-
   const catNames = { all: 'Produtos', cozinha: 'Cozinha', quarto: 'Quarto', casa: 'Casa', pessoal: 'Pessoal' };
-  if (titleEl) titleEl.textContent = catNames[filter] || 'Produtos';
+  if (titleEl) {
+    titleEl.textContent = search.trim()
+      ? `Resultados para: ${search.trim()}`
+      : catNames[filter] || 'Produtos';
+  }
 
+  renderProductCards(featuredGrid, FEATURED_PRODUCT_IDS
+    .map(id => PRODUCTS.find(product => product.id === id))
+    .filter(Boolean));
+
+  grid.innerHTML = '';
   if (filtered.length === 0) {
     emptyState.removeAttribute('hidden');
     return;
   }
 
   emptyState.setAttribute('hidden', '');
+  renderProductCards(grid, filtered);
+}
 
-  filtered.forEach((product, index) => {
+function renderProductCards(grid, products) {
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  products.forEach(product => {
     const inCart = cart.find(i => i.id === product.id);
     const card = document.createElement('div');
     card.className = 'product-card';
-    card.style.animationDelay = `${index * 50}ms`;
     card.innerHTML = `
       <div class="product-img-wrap" role="button" tabindex="0" aria-label="Ver imagem ampliada de ${product.name}">
         <img
@@ -123,7 +141,7 @@ function renderProducts(filter = currentFilter, search = searchTerm) {
           loading="lazy"
           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
         />
-        <div class="product-img-fallback" style="background:${product.bg};display:none" aria-hidden="true">${product.emoji}</div>
+        <div class="product-img-fallback" style="background:${product.bg};display:none" aria-hidden="true">${PRODUCT_FALLBACK_SVG}</div>
         <div class="product-img-zoom-icon" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
         </div>
@@ -154,6 +172,7 @@ function renderProducts(filter = currentFilter, search = searchTerm) {
 function filterProducts(category) {
   currentFilter = category;
   searchTerm = '';
+  document.querySelector('.app')?.classList.remove('search-active');
 
   const input = document.getElementById('searchInput');
   if (input) input.value = '';
@@ -161,13 +180,14 @@ function filterProducts(category) {
   const clearBtn = document.getElementById('searchClear');
   if (clearBtn) clearBtn.hidden = true;
 
-  document.querySelectorAll('.cat-btn').forEach(btn => {
+  document.querySelectorAll('.category-filter-btn').forEach(btn => {
     const active = btn.dataset.cat === category;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
 
   renderProducts(category, '');
+  if (document.getElementById('sidebar')?.classList.contains('open')) closeSidebar();
   document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -175,11 +195,33 @@ function filterProducts(category) {
 function setupSearch() {
   const input = document.getElementById('searchInput');
   const clearBtn = document.getElementById('searchClear');
+  const searchWrap = document.getElementById('searchWrap');
+  const searchToggle = document.getElementById('searchToggle');
   if (!input) return;
+
+  const closeSearch = () => {
+    searchWrap?.classList.remove('open');
+    searchToggle?.classList.remove('active');
+    searchWrap?.setAttribute('aria-hidden', 'true');
+    searchToggle?.setAttribute('aria-expanded', 'false');
+    searchToggle?.setAttribute('aria-label', 'Abrir busca');
+  };
+
+  searchToggle?.addEventListener('click', () => {
+    const isOpen = searchWrap?.classList.toggle('open') ?? false;
+    searchToggle.classList.toggle('active', isOpen);
+    searchWrap?.setAttribute('aria-hidden', String(!isOpen));
+    searchToggle.setAttribute('aria-expanded', String(isOpen));
+    searchToggle.setAttribute('aria-label', isOpen ? 'Fechar busca' : 'Abrir busca');
+    if (isOpen) {
+      requestAnimationFrame(() => input.focus());
+    }
+  });
 
   input.addEventListener('input', () => {
     searchTerm = input.value;
     clearBtn.hidden = !searchTerm;
+    document.querySelector('.app')?.classList.toggle('search-active', Boolean(searchTerm.trim()));
     renderProducts(currentFilter, searchTerm);
   });
 
@@ -187,8 +229,16 @@ function setupSearch() {
     input.value = '';
     searchTerm = '';
     clearBtn.hidden = true;
+    document.querySelector('.app')?.classList.remove('search-active');
     renderProducts(currentFilter, '');
     input.focus();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && searchWrap?.classList.contains('open')) {
+      closeSearch();
+      searchToggle?.focus();
+    }
   });
 }
 
@@ -217,17 +267,13 @@ function addToCart(productId) {
     showToast(`+1 ${product.name}`);
   } else {
     cart.push({ ...product, qty: 1 });
-    showToast(`${product.emoji} ${product.name} adicionado!`);
+    showToast(`${product.name} adicionado!`);
   }
 
   saveCart();
   updateCartUI();
   renderProducts();
 
-  const badge = document.querySelector('.cart-badge');
-  if (badge) {
-    badge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease' });
-  }
 }
 
 function increaseQty(productId) {
@@ -284,7 +330,10 @@ function renderCartPanel() {
     const li = document.createElement('li');
     li.className = 'cart-item';
     li.innerHTML = `
-      <div class="cart-item-img" style="background:${item.bg}" aria-hidden="true">${item.emoji}</div>
+      <div class="cart-item-img" style="background:${item.bg}">
+        <img src="${item.img}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <div class="cart-item-fallback" aria-hidden="true">${PRODUCT_FALLBACK_SVG}</div>
+      </div>
       <div class="cart-item-info">
         <p class="cart-item-name">${item.name}</p>
         <p class="cart-item-price">R$&nbsp;${(item.price * item.qty).toFixed(2).replace('.', ',')}</p>
@@ -342,10 +391,10 @@ function goToWhatsApp() {
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
   const message = encodeURIComponent(
-    `Olá! Gostaria de fazer um pedido na Wanuza 🧶\n\n` +
+    `Olá! Gostaria de fazer um pedido na Wanuza.\n\n` +
     `*Meu pedido:*\n${items}\n\n` +
     `*Total: R$ ${total.toFixed(2).replace('.', ',')}*\n\n` +
-    `Aguardo retorno para confirmar o pedido e combinar a entrega. Obrigada! 💕`
+    `Aguardo retorno para confirmar o pedido e combinar a entrega. Obrigada!`
   );
 
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
@@ -418,6 +467,10 @@ function navTo(sectionId) {
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.nav === sectionId);
   });
+  if (sectionId === 'categories') {
+    openSidebar();
+    return;
+  }
   document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -425,7 +478,7 @@ function setupNavObserver() {
   const navObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        const mapping = { categories: 'categories', products: 'products', about: 'about' };
+        const mapping = { products: 'products', about: 'about' };
         const navId = mapping[entry.target.id];
         if (navId) {
           document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -436,7 +489,7 @@ function setupNavObserver() {
     });
   }, { threshold: 0.4, rootMargin: '-60px 0px -40% 0px' });
 
-  ['categories', 'products', 'about'].forEach(id => {
+  ['products', 'about'].forEach(id => {
     const el = document.getElementById(id);
     if (el) navObserver.observe(el);
   });
@@ -445,19 +498,6 @@ function setupNavObserver() {
   document.querySelectorAll('.nav-btn[data-nav]').forEach(btn => {
     btn.addEventListener('click', () => navTo(btn.dataset.nav));
   });
-}
-
-// ── FEATURED CARD ─────────────────────────
-function setupFeaturedBtn() {
-  document.querySelector('.featured-add-btn')?.addEventListener('click', () => addToCart(1));
-
-  // Featured card image → lightbox produto 1 (Toalhas de Mesa)
-  document.querySelector('.featured-img')?.addEventListener('click', () => openLightbox(PRODUCTS[0]));
-
-  // Mini cards → lightbox dos respectivos produtos
-  const miniCards = document.querySelectorAll('.mini-card');
-  if (miniCards[0]) miniCards[0].addEventListener('click', () => openLightbox(PRODUCTS[2])); // Tocas id:3
-  if (miniCards[1]) miniCards[1].addEventListener('click', () => openLightbox(PRODUCTS[5])); // Bolsas id:6
 }
 
 // ── TOAST ─────────────────────────────────
