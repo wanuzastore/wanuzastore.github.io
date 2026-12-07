@@ -12,25 +12,8 @@ const PRODUCT_FALLBACK_SVG = `
   </svg>`;
 
 // ── DADOS DOS PRODUTOS ────────────────────
-const PRODUCTS = [
-  { id: 1, name: 'Toalhas de Mesa', price: 35.00, category: 'cozinha', img: './produtos/toalhas-de-mesa.jpg', bg: 'linear-gradient(135deg, #FFE0D3 0%, #FBBCAB 100%)' },
-  { id: 2, name: 'Tapetes de Crochê', price: 89.99, category: 'casa', img: './produtos/tapetes-de-crouche.jpg', bg: 'linear-gradient(135deg, #D3FFE8 0%, #A8EDCA 100%)' },
-  { id: 3, name: 'Toca de Crochê Roxa', price: 30.00, category: 'pessoal', img: './produtos/tocas-de-crouche.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 4, name: 'Capas de Almofada', price: 45.00, category: 'quarto', img: './produtos/capas-de-almofada.jpg', bg: 'linear-gradient(135deg, #E8D3FF 0%, #CAA8FA 100%)' },
-  { id: 5, name: 'Suporte de Vaso', price: 39.90, category: 'casa', img: './produtos/suporte-de-vaso.jpg', bg: 'linear-gradient(135deg, #D3E8FF 0%, #A8CAFA 100%)' },
-  { id: 6, name: 'Bolsas de Crochê', price: 59.99, category: 'pessoal', img: './produtos/bolsas-de-crouche.jpg', bg: 'linear-gradient(135deg, #FFE8D3 0%, #FACAAA 100%)' },
-  { id: 7, name: 'Porta-Utensílios', price: 28.90, category: 'cozinha', img: './produtos/porta-utensilios.jpg', bg: 'linear-gradient(135deg, #FFF3D3 0%, #FAE0A8 100%)' },
-  { id: 8, name: 'Xale de Crochê', price: 79.99, category: 'pessoal', img: './produtos/xale-de-crouche.jpg', bg: 'linear-gradient(135deg, #FFD3D3 0%, #FAA8A8 100%)' },
-  { id: 9, name: 'Toca de Crochê Azul', price: 30.00, category: 'pessoal', img: './produtos/tocas-de-crouche-azul.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 10, name: 'Suporte para Toalha', price: 28.00, category: 'cozinha', img: './produtos/suporte-para-toalha.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 11, name: 'Blusa de Crochê', price: 70.00, category: 'pessoal', img: './produtos/blusa-de-croche.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 12, name: 'Toalha de Mesa Ref.2233', price: 65.00, category: 'cozinha', img: './produtos/toalhas-de-mesa-2233.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 13, name: 'Toalha de Mesa Ref.2256', price: 25.00, category: 'cozinha', img: './produtos/2256-1.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 14, name: 'Toalha de Mesa Ref.2257', price: 35.00, category: 'cozinha', img: './produtos/2257-1.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-  { id: 15, name: 'Toalha de Mesa Ref.2258', price: 78.00, category: 'cozinha', img: './produtos/2258-1.jpg', bg: 'linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)' },
-
-];
-const FEATURED_PRODUCT_IDS = [1, 2, 6, 11, 12, 15];
+let PRODUCTS = [];
+let FEATURED_PRODUCT_IDS = [];
 
 // ── ESTADO ────────────────────────────────
 let cart = [];
@@ -40,11 +23,13 @@ let currentSlide = 0;
 let slideTimer = null;
 let isDark = false;
 let toastTimer = null;
+let lightboxProduct = null;
+let lightboxImageIndex = 0;
 
 // ── INICIALIZAÇÃO ─────────────────────────
 init();
 
-function init() {
+async function init() {
   loadTheme();
   setupCarousel();
   setupSearch();
@@ -53,9 +38,56 @@ function init() {
   setupThemeToggle();
   setupNavCart();
   loadCart();
+  setupLightbox();
+
+  try {
+    await loadProductCatalog();
+  } catch (error) {
+    console.error('Falha ao carregar o catálogo de produtos:', error);
+    showToast('Não foi possível carregar os produtos. Atualize a página.');
+    return;
+  }
+
   renderProducts();
   setupNavObserver();
-  setupLightbox();
+  const sharedProductId = Number(new URLSearchParams(location.search).get('produto'));
+  const sharedProduct = PRODUCTS.find(product => product.id === sharedProductId);
+  if (sharedProduct) openLightbox(sharedProduct);
+}
+
+async function loadProductCatalog() {
+  const response = await fetch('/products.json', { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Catálogo indisponível (${response.status}).`);
+
+  const catalog = await response.json();
+  if (!catalog || !Array.isArray(catalog.products) || !Array.isArray(catalog.featuredProductIds)) {
+    throw new Error('Formato inválido em products.json.');
+  }
+
+  const ids = new Set();
+  catalog.products.forEach(product => {
+    if (!Number.isInteger(product.id) || product.id < 1 || ids.has(product.id)) {
+      throw new Error(`ID de produto inválido ou duplicado: ${product.id}.`);
+    }
+    if (!product.name?.trim() || !Number.isFinite(product.price) || product.price < 0) {
+      throw new Error(`Dados inválidos para o produto ${product.id}.`);
+    }
+    if (!['cozinha', 'quarto', 'casa', 'pessoal'].includes(product.category)) {
+      throw new Error(`Categoria inválida para o produto ${product.id}.`);
+    }
+    const images = Array.isArray(product.images)
+      ? product.images.filter(image => typeof image === 'string' && image.trim())
+      : [];
+    if (!images.length && (typeof product.img !== 'string' || !product.img.trim())) {
+      throw new Error(`Imagem principal ausente no produto ${product.id}.`);
+    }
+    product.images = images.length ? images : [product.img];
+    product.img = product.images[0];
+    ids.add(product.id);
+  });
+
+  PRODUCTS = catalog.products;
+  FEATURED_PRODUCT_IDS = catalog.featuredProductIds.filter(id => ids.has(id));
 }
 
 // ── TEMA ──────────────────────────────────
@@ -136,7 +168,7 @@ function renderProductCards(grid, products) {
       <div class="product-img-wrap" role="button" tabindex="0" aria-label="Ver imagem ampliada de ${product.name}">
         <img
           class="product-img-real"
-          src="${product.img}"
+          src="${getProductImages(product)[0]}"
           alt="${product.name}"
           loading="lazy"
           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
@@ -167,6 +199,13 @@ function renderProductCards(grid, products) {
     card.querySelector('.product-cart-btn').addEventListener('click', e => { e.stopPropagation(); addToCart(product.id); });
     grid.appendChild(card);
   });
+}
+
+function getProductImages(product) {
+  const images = Array.isArray(product.images)
+    ? product.images.filter(image => typeof image === 'string' && image.trim())
+    : [];
+  return images.length ? images : [product.img];
 }
 
 function filterProducts(category) {
@@ -515,16 +554,103 @@ function openLightbox(product) {
   const lb = document.getElementById('lightbox');
   if (!lb) return;
 
-  lb.querySelector('.lb-img').src = product.img;
-  lb.querySelector('.lb-img').alt = product.name;
+  lightboxProduct = product;
+  lightboxImageIndex = 0;
+  updateLightboxImage();
   lb.querySelector('.lb-name').textContent = product.name;
   lb.querySelector('.lb-price').textContent = `R$ ${product.price.toFixed(2).replace('.', ',')}`;
   lb.querySelector('.lb-add-btn').onclick = () => { addToCart(product.id); closeLightbox(); };
+  lb.querySelector('.lb-share-btn').onclick = shareLightboxProduct;
 
   lb.classList.add('open');
   lb.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  lb.querySelector('.lb-img').focus();
+  lb.querySelector('.lb-close').focus();
+  const url = new URL(location.href);
+  url.searchParams.set('produto', product.id);
+  history.replaceState(null, '', url);
+}
+
+function updateLightboxImage() {
+  if (!lightboxProduct) return;
+  const lb = document.getElementById('lightbox');
+  const images = getProductImages(lightboxProduct);
+  const image = lb?.querySelector('.lb-img');
+  const counter = lb?.querySelector('.lb-image-count');
+  const hasMultipleImages = images.length > 1;
+  if (image) {
+    image.src = images[lightboxImageIndex];
+    image.alt = `${lightboxProduct.name} - imagem ${lightboxImageIndex + 1} de ${images.length}`;
+  }
+  if (counter) {
+    counter.textContent = `${lightboxImageIndex + 1}/${images.length}`;
+    counter.hidden = !hasMultipleImages;
+  }
+  lb?.querySelectorAll('.lb-image-nav').forEach(button => {
+    button.hidden = !hasMultipleImages;
+  });
+}
+
+function changeLightboxImage(direction) {
+  if (!lightboxProduct) return;
+  const images = getProductImages(lightboxProduct);
+  if (images.length < 2) return;
+  lightboxImageIndex = (lightboxImageIndex + direction + images.length) % images.length;
+  updateLightboxImage();
+}
+
+async function shareLightboxProduct() {
+  if (!lightboxProduct) return;
+  const url = new URL(location.href);
+  url.searchParams.set('produto', lightboxProduct.id);
+  const shareData = {
+    title: lightboxProduct.name,
+    text: `${lightboxProduct.name} - R$ ${lightboxProduct.price.toFixed(2).replace('.', ',')}`,
+    url: url.href,
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      showToast('Produto compartilhado.');
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareData.url);
+    } else {
+      copyTextToClipboard(shareData.url);
+    }
+    showToast('Link do produto copiado.');
+  } catch {
+    try {
+      copyTextToClipboard(shareData.url);
+      showToast('Link do produto copiado.');
+    } catch {
+      showToast('Não foi possível compartilhar. Copie o endereço da página.');
+    }
+  }
+}
+
+function copyTextToClipboard(text) {
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.appendChild(field);
+  let copied = false;
+  try {
+    field.select();
+    copied = document.execCommand('copy');
+  } finally {
+    field.remove();
+  }
+  if (!copied) throw new Error('O navegador não permitiu copiar o link.');
 }
 
 function closeLightbox() {
@@ -533,6 +659,12 @@ function closeLightbox() {
   lb.classList.remove('open');
   lb.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
+  lightboxProduct = null;
+  const url = new URL(location.href);
+  if (url.searchParams.has('produto')) {
+    url.searchParams.delete('produto');
+    history.replaceState(null, '', url);
+  }
 }
 
 function setupLightbox() {
@@ -540,6 +672,24 @@ function setupLightbox() {
   if (!lb) return;
   lb.querySelector('.lb-close')?.addEventListener('click', closeLightbox);
   lb.querySelector('.lb-backdrop')?.addEventListener('click', closeLightbox);
+  lb.querySelector('.lb-image-prev')?.addEventListener('click', () => changeLightboxImage(-1));
+  lb.querySelector('.lb-image-next')?.addEventListener('click', () => changeLightboxImage(1));
+
+  const imageWrap = lb.querySelector('.lb-img-wrap');
+  let touchStart = null;
+  imageWrap?.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse') return;
+    touchStart = { x: event.clientX, y: event.clientY };
+  });
+  imageWrap?.addEventListener('pointerup', event => {
+    if (!touchStart) return;
+    const deltaX = event.clientX - touchStart.x;
+    const deltaY = event.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(deltaX) < 45 || Math.abs(deltaX) < Math.abs(deltaY)) return;
+    changeLightboxImage(deltaX < 0 ? 1 : -1);
+  });
+  imageWrap?.addEventListener('pointercancel', () => { touchStart = null; });
 }
 
 // ── KEYBOARD ──────────────────────────────
@@ -548,6 +698,9 @@ document.addEventListener('keydown', e => {
     if (document.getElementById('lightbox')?.classList.contains('open')) closeLightbox();
     else if (document.getElementById('cartPanel')?.classList.contains('open')) closeCart();
     else if (document.getElementById('sidebar')?.classList.contains('open')) closeSidebar();
+  } else if (document.getElementById('lightbox')?.classList.contains('open')) {
+    if (e.key === 'ArrowLeft') changeLightboxImage(-1);
+    if (e.key === 'ArrowRight') changeLightboxImage(1);
   }
 });
 
