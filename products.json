@@ -10,23 +10,23 @@
   "products": [
     {
       "id": 1,
-      "name": "Toalhas de Mesa",
-      "price": 35,
+      "name": "Toalha de Mesa Ref.2258",
+      "price": 78,
       "category": "cozinha",
-      "img": "./produtos/toalhas-de-mesa.jpg",
+      "img": "./produtos/2258-5.jpg",
       "images": [
-        "./produtos/toalhas-de-mesa.jpg"
+        "./produtos/2258-5.jpg"
       ],
       "bg": "linear-gradient(135deg, #FFE0D3 0%, #FBBCAB 100%)"
     },
     {
       "id": 2,
-      "name": "Tapetes de Crochê",
-      "price": 89.99,
-      "category": "casa",
-      "img": "./produtos/tapetes-de-crouche.jpg",
+      "name": "Toalha de Mesa Ref.2258",
+      "price": 25,
+      "category": "cozinha",
+      "img": "./produtos/2256-1.jpg",
       "images": [
-        "./produtos/tapetes-de-crouche.jpg"
+        "./produtos/2256-1.jpg"
       ],
       "bg": "linear-gradient(135deg, #D3FFE8 0%, #A8EDCA 100%)"
     },
@@ -167,13 +167,13 @@
       "name": "Toalha de Mesa Ref.2258",
       "price": 78,
       "category": "cozinha",
-      "img": "./produtos/2258-1.jpg",
+      "img": "./produtos/2258-5.jpg",
       "images": [
-        "./produtos/2258-1.jpg",
+        "./produtos/2258-5.jpg",
         "./produtos/2258-2.jpg",
         "./produtos/2258-3.jpg",
         "./produtos/2258-4.jpg",
-        "./produtos/2258-5.jpg"
+        "./produtos/2258-1.jpg"
       ],
       "bg": "linear-gradient(135deg, #FFD3E8 0%, #FBA8CA 100%)"
     }
