@@ -4,8 +4,8 @@
   "description": "Itens artesanais de crochê feitos com amor.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAFAFA",
-  "theme_color": "#FF5722",
+  "background_color": "#ebebeb",
+  "theme_color": "#ebebeb",
   "orientation": "portrait-primary",
   "icons": [
     {

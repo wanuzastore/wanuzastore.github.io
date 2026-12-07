@@ -1,9 +1,13 @@
-const CACHE_NAME = 'wanuza-v3.0.4';
+const CACHE_NAME = 'wanuza-v3.0.7';
 const ASSETS = [
   '/',
   '/index.html',
   '/src/styles.css',
   '/src/app.js',
+  '/products.json',
+  '/admin.html',
+  '/src/admin.css',
+  '/src/admin.js',
   '/manifest.json',
   '/icons/icon.svg',
 ];
