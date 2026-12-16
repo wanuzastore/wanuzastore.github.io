@@ -495,10 +495,15 @@ function goToWhatsApp() {
   ).join('\n');
 
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const orderUrl = cart.length === 1
+    ? createProductUrl(cart[0]).href
+    : new URL('/', location.href).href;
+  const orderUrlLabel = cart.length === 1 ? 'Produto' : 'Loja';
 
   const message = encodeURIComponent(
     `Olá! Gostaria de fazer um pedido na Ponto a Ponto.\n\n` +
     `*Meu pedido:*\n${items}\n\n` +
+    `*${orderUrlLabel}:* ${orderUrl}\n\n` +
     `*Total: R$ ${total.toFixed(2).replace('.', ',')}*\n\n` +
     `Aguardo retorno para confirmar o pedido e combinar a entrega. Obrigada!`
   );
