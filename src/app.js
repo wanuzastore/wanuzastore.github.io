@@ -26,7 +26,6 @@ let toastTimer = null;
 let lightboxProduct = null;
 let lightboxImageIndex = 0;
 let deferredInstallPrompt = null;
-let installSheetPreviousOverflow = '';
 
 // ── INICIALIZAÇÃO ─────────────────────────
 init();
@@ -127,29 +126,21 @@ function setupThemeToggle() {
 
 function setupInstallPrompt() {
   const installButton = document.getElementById('installButton');
-  const installSheet = document.getElementById('installSheet');
-  if (!installButton || !installSheet) return;
+  if (!installButton) return;
 
-  installButton.hidden = isAppInstalled();
-  installButton.addEventListener('click', () => showInstallSheet(!deferredInstallPrompt));
-  installSheet.querySelector('.install-sheet-close')?.addEventListener('click', dismissInstallSheet);
-  installSheet.querySelector('.install-sheet-backdrop')?.addEventListener('click', dismissInstallSheet);
-  document.getElementById('installLaterButton')?.addEventListener('click', dismissInstallSheet);
-  document.getElementById('installNowButton')?.addEventListener('click', installApp);
+  installButton.hidden = true;
+  installButton.addEventListener('click', installApp);
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     deferredInstallPrompt = event;
     if (isAppInstalled()) return;
     installButton.hidden = false;
-    if (!sessionStorage.getItem('wanuza-install-prompt-dismissed')) showInstallSheet(false);
   });
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
     installButton.hidden = true;
-    closeInstallSheet(false);
-    sessionStorage.removeItem('wanuza-install-prompt-dismissed');
   });
 }
 
@@ -157,86 +148,19 @@ function isAppInstalled() {
   return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 }
 
-function showInstallSheet(showInstructions) {
-  const sheet = document.getElementById('installSheet');
-  if (!sheet) return;
-
-  const title = document.getElementById('installSheetTitle');
-  const description = document.getElementById('installSheetDescription');
-  const help = document.getElementById('installSheetHelp');
-  const installNow = document.getElementById('installNowButton');
-  const installLater = document.getElementById('installLaterButton');
-
-  if (showInstructions) {
-    title.textContent = 'Instale pelo navegador';
-    description.textContent = 'Você pode adicionar a loja à tela inicial usando as opções do navegador.';
-    help.textContent = getInstallInstructions();
-    help.hidden = false;
-    installNow.hidden = true;
-    installLater.textContent = 'Entendi';
-  } else {
-    title.textContent = 'Tenha a Ponto a Ponto sempre por perto';
-    description.textContent = 'Instale a loja para abrir mais rápido e encontrar suas peças favoritas direto pela tela inicial.';
-    help.hidden = true;
-    installNow.hidden = false;
-    installLater.textContent = 'Agora não';
-  }
-
-  if (!sheet.classList.contains('open')) {
-    installSheetPreviousOverflow = document.body.style.overflow;
-  }
-  document.body.style.overflow = 'hidden';
-  sheet.classList.add('open');
-  sheet.setAttribute('aria-hidden', 'false');
-  requestAnimationFrame(() => sheet.classList.add('is-visible'));
-  (showInstructions ? installLater : installNow).focus();
-}
-
-function getInstallInstructions() {
-  const userAgent = navigator.userAgent;
-  const isAppleMobile = /iPhone|iPad|iPod/.test(userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (isAppleMobile) return 'No Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.';
-  if (/Android/i.test(userAgent)) return 'Abra o menu ⋮ do navegador e escolha “Instalar app” ou “Adicionar à tela inicial”.';
-  return 'Abra o menu do navegador e escolha “Instalar Ponto a Ponto” ou use o ícone de instalação na barra de endereço.';
-}
-
 async function installApp() {
-  if (!deferredInstallPrompt) {
-    showInstallSheet(true);
-    return;
-  }
+  if (!deferredInstallPrompt) return;
 
   const promptEvent = deferredInstallPrompt;
   deferredInstallPrompt = null;
+  const installButton = document.getElementById('installButton');
+  if (installButton) installButton.hidden = true;
   try {
     await promptEvent.prompt();
-    const choice = await promptEvent.userChoice;
-    if (choice.outcome === 'accepted') {
-      const installButton = document.getElementById('installButton');
-      if (installButton) installButton.hidden = true;
-    } else {
-      sessionStorage.setItem('wanuza-install-prompt-dismissed', 'true');
-    }
-    closeInstallSheet(choice.outcome !== 'accepted');
+    await promptEvent.userChoice;
   } catch (error) {
     console.error('Falha ao iniciar a instalação do app:', error);
-    showInstallSheet(true);
   }
-}
-
-function dismissInstallSheet() {
-  sessionStorage.setItem('wanuza-install-prompt-dismissed', 'true');
-  closeInstallSheet();
-}
-
-function closeInstallSheet(restoreFocus = true) {
-  const sheet = document.getElementById('installSheet');
-  if (!sheet || !sheet.classList.contains('open')) return;
-  sheet.classList.remove('is-visible', 'open');
-  sheet.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = installSheetPreviousOverflow;
-  if (restoreFocus) document.getElementById('installButton')?.focus();
 }
 
 // ── PRODUTOS ──────────────────────────────
@@ -836,8 +760,7 @@ function setupLightbox() {
 // ── KEYBOARD ──────────────────────────────
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    if (document.getElementById('installSheet')?.classList.contains('open')) dismissInstallSheet();
-    else if (document.getElementById('lightbox')?.classList.contains('open')) closeLightbox();
+    if (document.getElementById('lightbox')?.classList.contains('open')) closeLightbox();
     else if (document.getElementById('cartPanel')?.classList.contains('open')) closeCart();
     else if (document.getElementById('sidebar')?.classList.contains('open')) closeSidebar();
   } else if (document.getElementById('lightbox')?.classList.contains('open')) {
