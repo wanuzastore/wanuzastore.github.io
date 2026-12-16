@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════
-//  WANUZA — App JavaScript
+//  Ponto a onto — App JavaScript
 //  Puro JS, sem dependências externas
 // ══════════════════════════════════════════
 
@@ -169,13 +169,13 @@ function showInstallSheet(showInstructions) {
 
   if (showInstructions) {
     title.textContent = 'Instale pelo navegador';
-    description.textContent = 'Você pode adicionar a Wanuza à tela inicial usando as opções do navegador.';
+    description.textContent = 'Você pode adicionar a loja à tela inicial usando as opções do navegador.';
     help.textContent = getInstallInstructions();
     help.hidden = false;
     installNow.hidden = true;
     installLater.textContent = 'Entendi';
   } else {
-    title.textContent = 'Tenha a Wanuza sempre por perto';
+    title.textContent = 'Tenha a Ponto a Ponto sempre por perto';
     description.textContent = 'Instale a loja para abrir mais rápido e encontrar suas peças favoritas direto pela tela inicial.';
     help.hidden = true;
     installNow.hidden = false;
@@ -198,7 +198,7 @@ function getInstallInstructions() {
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (isAppleMobile) return 'No Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.';
   if (/Android/i.test(userAgent)) return 'Abra o menu ⋮ do navegador e escolha “Instalar app” ou “Adicionar à tela inicial”.';
-  return 'Abra o menu do navegador e escolha “Instalar Wanuza” ou use o ícone de instalação na barra de endereço.';
+  return 'Abra o menu do navegador e escolha “Instalar Ponto a Ponto” ou use o ícone de instalação na barra de endereço.';
 }
 
 async function installApp() {
@@ -573,7 +573,7 @@ function goToWhatsApp() {
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
   const message = encodeURIComponent(
-    `Olá! Gostaria de fazer um pedido na Wanuza Store.\n\n` +
+    `Olá! Gostaria de fazer um pedido na Ponto a Ponto.\n\n` +
     `*Meu pedido:*\n${items}\n\n` +
     `*Total: R$ ${total.toFixed(2).replace('.', ',')}*\n\n` +
     `Aguardo retorno para confirmar o pedido e combinar a entrega. Obrigada!`
