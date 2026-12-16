@@ -1,7 +1,7 @@
 {
-  "name": "Wanuza Crochê",
-  "short_name": "Wanuza",
-  "description": "Itens artesanais de crochê feitos com amor.",
+  "name": "Ponto a Ponto",
+  "short_name": "Ponto a Ponto",
+  "description": "Artesanais de crochê feitos com amor.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ebebeb",
