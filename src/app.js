@@ -101,7 +101,7 @@ async function loadProductCatalog() {
 // ── TEMA ──────────────────────────────────
 function loadTheme() {
   const saved = localStorage.getItem('wanuza-theme');
-  isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  isDark = saved === 'dark';
   applyTheme();
 }
 
