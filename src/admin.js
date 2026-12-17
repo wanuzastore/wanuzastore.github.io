@@ -9,12 +9,14 @@ const CATEGORY_NAMES = {
 
 let catalog = null;
 let editingId = null;
+let statusTimeout = null;
 
 const form = document.getElementById('productForm');
 const productList = document.getElementById('productList');
 const featuredProductList = document.getElementById('featuredProductList');
 const status = document.getElementById('adminStatus');
 const productFilter = document.getElementById('productFilter');
+const productSearchResults = document.getElementById('productSearchResults');
 
 let draggedFeaturedId = null;
 
@@ -27,14 +29,12 @@ async function initAdmin() {
     if (savedDraft) {
       try {
         catalog = validateCatalog(JSON.parse(savedDraft));
-        setStatus('Rascunho local carregado. Exporte o catálogo para publicar as alterações.', 'success');
       } catch (error) {
         catalog = publishedCatalog;
         setStatus(`O rascunho salvo está inválido e foi ignorado: ${error.message}`, 'error');
       }
     } else {
       catalog = publishedCatalog;
-      setStatus('Catálogo publicado carregado. Suas alterações serão salvas como rascunho neste navegador.');
     }
 
     bindAdminEvents();
@@ -199,15 +199,24 @@ function handleProductAction(event) {
 
 function renderProductList() {
   if (!catalog) return;
-  const query = productFilter.value.trim().toLocaleLowerCase('pt-BR');
-  const products = catalog.products.filter(product => product.name.toLocaleLowerCase('pt-BR').includes(query));
+  const query = normalizeSearchText(productFilter.value);
+  const terms = query.split(/\s+/).filter(Boolean);
+  const products = catalog.products.filter(product => {
+    const searchableText = normalizeSearchText(
+      `${product.name} ${CATEGORY_NAMES[product.category]} ${product.id}`,
+    );
+    return terms.every(term => searchableText.includes(term));
+  });
   document.getElementById('productCount').textContent = catalog.products.length;
+  productSearchResults.textContent = terms.length
+    ? `${products.length} resultado(s) de ${catalog.products.length} produto(s)`
+    : `${catalog.products.length} produto(s) no catálogo`;
   productList.replaceChildren();
 
   if (!products.length) {
     const empty = document.createElement('p');
     empty.className = 'admin-empty';
-    empty.textContent = query ? 'Nenhum produto encontrado.' : 'Seu catálogo ainda não tem produtos.';
+    empty.textContent = terms.length ? 'Nenhum produto encontrado.' : 'Seu catálogo ainda não tem produtos.';
     productList.appendChild(empty);
     return;
   }
@@ -246,6 +255,14 @@ function renderProductList() {
     row.append(image, details, actions);
     productList.appendChild(row);
   });
+}
+
+function normalizeSearchText(value) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .trim();
 }
 
 function renderFeaturedList() {
@@ -431,6 +448,14 @@ function formatPrice(price) {
 }
 
 function setStatus(message, state = '') {
+  clearTimeout(statusTimeout);
   status.textContent = message;
   status.dataset.state = state;
+  if (state === 'success') {
+    statusTimeout = setTimeout(() => {
+      status.textContent = '';
+      status.dataset.state = '';
+      statusTimeout = null;
+    }, 4000);
+  }
 }
