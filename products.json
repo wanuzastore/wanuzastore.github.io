@@ -8,7 +8,8 @@
     12,
     15,
     14,
-    16
+    16,
+    18
   ],
   "products": [
     {
@@ -201,6 +202,17 @@
       "images": [
         "./produtos/w1458.jpg",
         "./produtos/w1459.jpg"
+      ],
+      "bg": "linear-gradient(135deg, #f3f3f3 0%, #e8e8e8 100%)"
+    },
+    {
+      "id": 18,
+      "name": "Trilho Natalino + 6 pçs",
+      "price": 49.9,
+      "category": "cozinha",
+      "img": "./produtos/trilho-natalingo-2214.jpg",
+      "images": [
+        "./produtos/trilho-natalingo-2214.jpg"
       ],
       "bg": "linear-gradient(135deg, #f3f3f3 0%, #e8e8e8 100%)"
     }
