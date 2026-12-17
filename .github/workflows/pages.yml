@@ -35,7 +35,7 @@ jobs:
       - name: Assemble static site and product previews
         run: |
           mkdir -p _site
-          cp CNAME favicon.svg index.html admin.html manifest.json register-sw.js service-worker.js products.json og-image.jpg og-image.png _site/
+          cp CNAME favicon.svg index.html admin.html manifest.json register-sw.js service-worker.js products.json og-image.jpg _site/
           cp -R src icons fonts carousel produtos _site/
           node scripts/generate-share-pages.js
 
