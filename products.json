@@ -210,9 +210,9 @@
       "name": "Trilho Natalino + 6 pçs",
       "price": 49.9,
       "category": "cozinha",
-      "img": "./produtos/trilho-natalingo-2214.jpg",
+      "img": "./produtos/trilho-natalino-2214.jpg",
       "images": [
-        "./produtos/trilho-natalingo-2214.jpg"
+        "./produtos/trilho-natalino-2214.jpg"
       ],
       "bg": "linear-gradient(135deg, #f3f3f3 0%, #e8e8e8 100%)"
     }
