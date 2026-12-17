@@ -275,6 +275,10 @@ function createProductUrl(product) {
   return url;
 }
 
+function createProductPreviewUrl(product) {
+  return new URL(`/compartilhar/produto-${product.id}.html`, location.origin);
+}
+
 function filterProducts(category) {
   currentFilter = category;
   searchTerm = '';
@@ -496,7 +500,7 @@ function goToWhatsApp() {
 
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
   const orderUrl = cart.length === 1
-    ? createProductUrl(cart[0]).href
+    ? createProductPreviewUrl(cart[0]).href
     : new URL('/', location.href).href;
   const orderUrlLabel = cart.length === 1 ? 'Produto' : 'Loja';
 
@@ -671,7 +675,7 @@ function changeLightboxImage(direction) {
 
 async function shareLightboxProduct() {
   if (!lightboxProduct) return;
-  const url = createProductUrl(lightboxProduct);
+  const url = createProductPreviewUrl(lightboxProduct);
   const shareData = {
     title: lightboxProduct.name,
     text: `${lightboxProduct.name} - R$ ${lightboxProduct.price.toFixed(2).replace('.', ',')}`,

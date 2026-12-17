@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wanuza-v3.0.13';
+const CACHE_NAME = 'wanuza-v3.0.14';
 const ASSETS = [
   '/',
   '/index.html',
